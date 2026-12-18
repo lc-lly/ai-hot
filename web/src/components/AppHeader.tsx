@@ -103,8 +103,8 @@ export function AppHeader({
 /**
  * 连接状态。
  *
- * 只在**不是 open** 时才显眼。连接正常是默认状态，不需要一个常年
- * 发着绿光的图标去报告「一切正常」——那只会稀释真正的异常。
+ * 连接正常时用与右侧心跳秒数一致的高亮色（accent-soft）提示实时通道在线；
+ * 断开/重连中则用警示色显示原因与重连倒计时。
  */
 function ConnectionChip({ realtime }: { realtime: RealtimeState }) {
   const open = realtime.status === 'open'
@@ -112,7 +112,7 @@ function ConnectionChip({ realtime }: { realtime: RealtimeState }) {
   if (open) {
     return (
       <span
-        className="flex items-center gap-1.5 text-[11px] text-zinc-600"
+        className="flex items-center gap-1.5 text-[11px] font-medium text-accent-soft"
         title={`实时通道已连接${realtime.serverVersion ? ` · 服务端 v${realtime.serverVersion}` : ''}`}
       >
         <Wifi className="h-3.5 w-3.5" />

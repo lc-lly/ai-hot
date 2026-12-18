@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Activity, Radar, RefreshCw, Wifi, WifiOff } from 'lucide-react'
+import { Activity, Radar, RefreshCw, WifiOff } from 'lucide-react'
 import { cn } from '../lib/cn.js'
 import type { ScanStatus } from '../state/useDashboard.js'
 import type { RealtimeState } from '../net/useRealtime.js'
@@ -101,6 +101,30 @@ export function AppHeader({
 }
 
 /**
+ * 实时 WiFi 图标：按格数跳动，1格 → 2格 → 3格 → 4格 → 3格 → 2格 循环。
+ * 最内层圆点恒亮；减少动态偏好下关闭动画。
+ */
+function WifiSignalIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-3.5 w-3.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 20h.01" />
+      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" className="animate-wifi-arc-1 motion-reduce:animate-none" />
+      <path d="M5 12.55a11 11 0 0 1 14.08 0" className="animate-wifi-arc-2 motion-reduce:animate-none" />
+      <path d="M2 8.82a15 15 0 0 1 20 0" className="animate-wifi-arc-3 motion-reduce:animate-none" />
+    </svg>
+  )
+}
+
+/**
  * 连接状态。
  *
  * 连接正常时用与右侧心跳秒数一致的高亮色（accent-soft）提示实时通道在线；
@@ -115,7 +139,7 @@ function ConnectionChip({ realtime }: { realtime: RealtimeState }) {
         className="flex items-center gap-1.5 text-[11px] font-medium text-accent-soft"
         title={`实时通道已连接${realtime.serverVersion ? ` · 服务端 v${realtime.serverVersion}` : ''}`}
       >
-        <Wifi className="h-3.5 w-3.5" />
+        <WifiSignalIcon />
         <span className="hidden md:inline">实时</span>
       </span>
     )

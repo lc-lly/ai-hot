@@ -98,6 +98,10 @@
   --animate-spin-slow: spin 1.2s linear infinite;
   --animate-ticker: ticker 48s linear infinite;
   --animate-meteor: meteor 5s linear infinite;
+  /* 顶栏实时连接图标的 WiFi 信号：1格→2格→3格→4格→3格→2格 循环 */
+  --animate-wifi-arc-1: wifi-arc-1 2.7s linear infinite;
+  --animate-wifi-arc-2: wifi-arc-2 2.7s linear infinite;
+  --animate-wifi-arc-3: wifi-arc-3 2.7s linear infinite;
 
   /*
    * Aceternity `Spotlight` 的入场。**这一条是必需的，不是可选的。**
@@ -157,6 +161,26 @@
       transform: scale(1.6);
       opacity: 0;
     }
+  }
+
+  /*
+   * WiFi 信号按“格数”跳变，周期 2.7s，六等分每格 0.45s：
+   * 1格 → 2格 → 3格 → 4格 → 3格 → 2格，然后回到 1 格。
+   * 最内层的圆点（第 1 格）始终亮着；arc1/2/3 分别在对应格数区间点亮。
+   */
+  @keyframes wifi-arc-1 {
+    0%, 16.66% { opacity: 0.2; }
+    16.67%, 100% { opacity: 1; }
+  }
+  @keyframes wifi-arc-2 {
+    0%, 33.33% { opacity: 0.2; }
+    33.34%, 83.33% { opacity: 1; }
+    83.34%, 100% { opacity: 0.2; }
+  }
+  @keyframes wifi-arc-3 {
+    0%, 50% { opacity: 0.2; }
+    50.01%, 66.66% { opacity: 1; }
+    66.67%, 100% { opacity: 0.2; }
   }
 
   /* 实时热点条的横向滚动。内容整体复制一份，位移 -50% 即无缝衔接 */

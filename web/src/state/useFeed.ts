@@ -31,6 +31,15 @@ import type { ItemDTO, ItemQuery, Pagination } from '../types.js'
 
 export const DEFAULT_PAGE_SIZE = 20
 
+/**
+ * 演示用轮询间隔：定时静默重拉当前页。
+ *
+ * 服务端目前在 collect / triage 后不广播 `item`，所以定时任务产生的新数据
+ * 不会自动出现在列表里。这里用轮询兜底，让列表能自己更新。
+ * 调大/调小只需改这个常量。
+ */
+export const FEED_POLL_INTERVAL_MS = 5_000
+
 /** 筛选条件的默认值。`resetFilters()` 回到这里。 */
 export const EMPTY_FILTERS: ItemQuery = {
   sort: 'fetchedAt',
@@ -119,6 +128,15 @@ export function useFeed(initial: ItemQuery = EMPTY_FILTERS): FeedState {
   useEffect(() => {
     void load(query, false)
   }, [query, load])
+
+  // 定时静默刷新当前页；页面隐藏时跳过，避免后台空转。
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'hidden') return
+      void load(queryRef.current, true)
+    }, FEED_POLL_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [load])
 
   const setFilters = useCallback((patch: Partial<ItemQuery>) => {
     setQuery((prev) => {

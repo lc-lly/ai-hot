@@ -16,6 +16,16 @@ import type { JobContext } from './types.js'
 /** 单轮的抓取并发度：源站多为免费接口，并发太高容易被限速。 */
 export const COLLECT_CONCURRENCY = 4
 
+/** 单次源请求超时。演示前实测 RSS 某个 feed 曾长时间挂起，导致整轮 collect 卡死。 */
+const SOURCE_FETCH_TIMEOUT_MS = 15_000
+
+function fetchWithTimeout(base: typeof globalThis.fetch): typeof globalThis.fetch {
+  return (input, init) => {
+    if (init?.signal) return base(input, init)
+    return base(input, { ...init, signal: AbortSignal.timeout(SOURCE_FETCH_TIMEOUT_MS) })
+  }
+}
+
 interface SourceOutcome {
   id: string
   name: string
@@ -40,7 +50,7 @@ export async function runCollectJob(ctx: JobContext): Promise<Record<string, unk
     try {
       const adapter = getAdapter(source.kind)
       const result = await ingestSource(ctx.prisma, adapter, source, {
-        fetch: ctx.fetch,
+        fetch: fetchWithTimeout(ctx.fetch),
         now: ctx.now,
       })
 

@@ -31,7 +31,8 @@ export interface JobDefinition {
 export const JOBS: readonly JobDefinition[] = [
   {
     name: 'collect',
-    cron: '*/15 * * * *',
+    // DEMO 临时：原 */15 * * * *，演示期间每 2 分钟（偶数分钟）
+    cron: '*/2 * * * *',
     description: '运行所有启用的 Source：ingest → 去重 → 聚类',
     run: runCollectJob,
   },
@@ -47,7 +48,9 @@ export const JOBS: readonly JobDefinition[] = [
      *
      * ⚠️ 这个循环一旦 `src/triage/**` 落地就会**真的调用 DeepSeek**。
      */
-    cron: '10 * * * *',
+    // DEMO 临时：原 10 * * * *（每小时 :10），演示期间每 2 分钟并在奇数分钟错开 collect
+    // 注意：node-cron 3 对 `1-59/2` 的步长实现有偏差（会落到偶数分钟），这里显式列奇数分钟
+    cron: '1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59 * * * *',
     description: '对未处理条目跑三层过滤，产出 Match，按策略推送',
     run: runTriageJob,
   },

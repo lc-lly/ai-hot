@@ -279,7 +279,12 @@ function LocalResults({
         {feed.items.map((item) => (
           // 搜索结果用轻量卡片：用户是在扫列表找东西，不是在读文章。
           // 摘要与 AI 理由留在正文里，列表里只给辨识度最高的几项。
-          <HotspotCard key={item.id} item={item} variant="light" />
+          <HotspotCard
+            key={item.id}
+            item={item}
+            variant="light"
+            timeField={feed.query.sort === 'publishedAt' ? 'publishedAt' : 'fetchedAt'}
+          />
         ))}
       </div>
 
@@ -364,7 +369,8 @@ function WebResults({
 
       <div className="space-y-2.5">
         {result.items.map((item: ItemDTO) => (
-          <HotspotCard key={item.id} item={item} variant="light" />
+          // 站外结果没有排序条件：显示发布时间，缺失时显示「暂无时间」
+          <HotspotCard key={item.id} item={item} variant="light" timeField="publishedAt" />
         ))}
       </div>
     </>

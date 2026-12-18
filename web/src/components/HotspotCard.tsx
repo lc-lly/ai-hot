@@ -81,13 +81,33 @@ const METRIC_ICON: Record<string, typeof ArrowUp> = {
  * 内容到达后再叠一层入场动画，是没有信息量的装饰。翻页同理——
  * 立即换掉比淡入更符合「我在快速扫」的使用状态。
  */
-export function HotspotCard({ item, variant = 'full' }: { item: ItemDTO; variant?: 'full' | 'light' }) {
+export function HotspotCard({
+  item,
+  variant = 'full',
+  timeField,
+}: {
+  item: ItemDTO
+  variant?: 'full' | 'light'
+  /**
+   * 右上角显示哪个时间字段。
+   * - 'publishedAt'：严格显示发布时间，缺失时显示「暂无时间」
+   * - 'fetchedAt'：严格显示抓取时间，缺失时显示「暂无时间」
+   * - 不传：保持旧口径，优先发布时间、缺失时退回抓取时间（用于站外搜索等无排序条件的场景）
+   */
+  timeField?: 'publishedAt' | 'fetchedAt'
+}) {
   const metrics = orderedMetrics(item.metrics)
   const host = hostOf(item.url)
-  const published = item.publishedAt ?? item.fetchedAt
-  const time = agoOf(published)
-  // 时间戳是不是要「响」一点。见 `isFresh` 的注释：判据是发布时刻。
-  const fresh = isFresh(published)
+  const displayTime =
+    timeField === 'publishedAt'
+      ? item.publishedAt
+      : timeField === 'fetchedAt'
+        ? item.fetchedAt
+        : (item.publishedAt ?? item.fetchedAt)
+  const ago = agoOf(displayTime)
+  const time = ago === '—' ? '暂无时间' : ago
+  // 时间戳是不是要「响」一点：以当前显示的时间字段为准，缺失时不亮。
+  const fresh = isFresh(displayTime)
   const urgent = item.importance === 'urgent'
 
   if (variant === 'light') {

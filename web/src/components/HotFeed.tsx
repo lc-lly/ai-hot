@@ -95,7 +95,11 @@ export function HotFeed({
 
       {/* 没有 `index`，也没有错峰入场：卡片立即出现。理由见 `HotspotCard.tsx` */}
       {items.map((item) => (
-        <HotspotCard key={item.id} item={item} />
+        <HotspotCard
+          key={item.id}
+          item={item}
+          timeField={feed.query.sort === 'publishedAt' ? 'publishedAt' : 'fetchedAt'}
+        />
       ))}
 
       <Pagination
